@@ -66,4 +66,27 @@ RSpec.describe Authorized, type: :model do
       expect(Project.authorized_for_user([membership.id])).to contain_exactly(project)
     end
   end
+
+  describe 'destroying the subject' do
+    it 'removes the subject authorizations of the client and of the projects and reports it cascades to' do
+      project = create(:project, client: client)
+      report = create(:report, project: project)
+      kept = create(:client_auth, membership_id: other_membership.id, subject_id: other_client.id)
+      # Granted through another client's membership, so destroying the client
+      # doesn't reach these via its own memberships.
+      [[:client_auth, client], [:project_auth, project], [:report_auth, report]].each do |factory, subject|
+        create(factory, membership_id: other_membership.id, subject_id: subject.id)
+      end
+
+      expect { client.destroy! }.to change(Authorization, :count).from(4).to(1)
+      expect(Authorization.all).to contain_exactly(kept)
+    end
+
+    it 'removes the authorization\'s scope links along with it' do
+      authorization = create(:client_auth, membership_id: other_membership.id, subject_id: client.id)
+      authorization.scopes << create(:scope)
+
+      expect { client.destroy! }.to change { authorization.scopes.reload.count }.from(1).to(0)
+    end
+  end
 end
