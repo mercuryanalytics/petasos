@@ -77,6 +77,7 @@ Generated from [conventional commits](https://www.conventionalcommits.org).
 - **api:** Flip framework defaults to 8.0 (phase 4, step B)
 - **api:** Bump rails to 8.1 (phase 5, step A)
 - **api:** Flip framework defaults to 8.1 (phase 5, step B)
+- **api:** Bump gems with open security advisories (#84)
 
 ### Documentation
 - Update CLAUDE.md after CRA → Vite migration
@@ -92,6 +93,7 @@ Generated from [conventional commits](https://www.conventionalcommits.org).
 - **changelog:** Update [skip ci]
 - **changelog:** Update [skip ci]
 - Correct pipeline provenance and document staging resync (#71)
+- **changelog:** Update [skip ci]
 - **changelog:** Update [skip ci]
 - **changelog:** Update [skip ci]
 - **changelog:** Update [skip ci]
