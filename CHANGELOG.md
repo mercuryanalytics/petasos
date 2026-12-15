@@ -108,6 +108,7 @@ Generated from [conventional commits](https://www.conventionalcommits.org).
 - **changelog:** Update [skip ci]
 - **changelog:** Update [skip ci]
 - **changelog:** Update [skip ci]
+- **changelog:** Update [skip ci]
 
 ### Features
 - Petasos staging backend support (#6)
@@ -118,6 +119,7 @@ Generated from [conventional commits](https://www.conventionalcommits.org).
 
 ### Performance
 - **api:** Drop the per-user Membership query in the authorized actions (#81)
+- **api:** Index authorizations on (subject_class, subject_id, membership_id) (ENG-133) (#82)
 
 ### Refactoring
 - **api:** Clarify implicit auth in UsersController + ReportAbility (#12, #15, #16) (#62)
