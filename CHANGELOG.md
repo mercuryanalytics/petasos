@@ -28,6 +28,7 @@ Generated from [conventional commits](https://www.conventionalcommits.org).
 - **api:** Make Authorized scope match nothing for empty membership_ids (#73)
 - **api:** Nil-safe report project_id lookup in ReportsController#current_ability (#72)
 - **api:** Resolve Brakeman warnings (#77)
+- **api:** Destroy subject authorizations with their client, project or report (ENG-134) (#83)
 
 ### Build
 - **ui:** Migrate from Create React App to Vite
@@ -93,6 +94,7 @@ Generated from [conventional commits](https://www.conventionalcommits.org).
 - **changelog:** Update [skip ci]
 - **changelog:** Update [skip ci]
 - Correct pipeline provenance and document staging resync (#71)
+- **changelog:** Update [skip ci]
 - **changelog:** Update [skip ci]
 - **changelog:** Update [skip ci]
 - **changelog:** Update [skip ci]
