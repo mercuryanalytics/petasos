@@ -43,7 +43,7 @@ bundle exec rails db:migrate db:test:prepare
 - **Authorization**: CanCanCan — abilities defined in `app/abilities/`
 - **Business logic**: Interactor pattern in `app/interactors/`
 - **Serialization**: ActiveModelSerializers in `app/serializers/`
-- **API docs**: Swagger/OpenAPI via rswag, mounted at `/api-docs`
+- **API docs**: Swagger/OpenAPI via rswag, mounted at `/api-docs` in development only
 - **Data hierarchy**: Clients → Projects → Reports; Users associated to Clients via Memberships
 - **Scopes**: Two types — dynamic (resource-specific) and global — used for flexible permission modeling
 - **Domain management**: `app/models/domain.rb` enables corporate SSO/SAML access by email domain
