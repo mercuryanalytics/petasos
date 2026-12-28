@@ -45,7 +45,7 @@ require 'webmock/rspec'
 #
 #   mint_jwt(claims = {})
 #     => String. Signed JWS using the test private key and default kid.
-#        Default claims include iss, aud, sub, email, exp, iat -- caller may
+#        Default claims include iss, aud, sub, email, email_verified, exp, iat -- caller may
 #        override any of them. Because the method takes no keyword arguments,
 #        callers may pass claims with the bare `sub: ..., email: ...` syntax
 #        without explicit braces.
@@ -167,6 +167,7 @@ module AuthHelpers
       aud: AuthHelpers::TEST_AUDIENCE,
       sub: 'auth0|test-subject',
       email: 'test-user@example.test',
+      email_verified: true,
       iat: now,
       exp: now + 3600
     }

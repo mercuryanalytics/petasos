@@ -1,11 +1,16 @@
+# frozen_string_literal: true
+
 module Users
   class GetCurrentUser
     include Interactor
 
-    delegate :auth_id, :email, :user, to: :context
+    delegate :auth_id, :email, :email_verified, :user, to: :context
 
     def call
-      context.user = by_auth_id || by_email ||initialize_new_user
+      context.user = by_auth_id
+      context.fail!(message: 'Email is missing or unverified') unless user || trusted_email?
+
+      context.user ||= by_email || initialize_new_user
 
       set_user_auth_id && user.save if user.auth_id.nil? && user.persisted?
 
@@ -22,8 +27,15 @@ module Users
 
     private
 
+    # Anyone can register an address they don't own, so an unverified one proves nothing.
+    def trusted_email?
+      email.present? && email_verified == true
+    end
+
     def domain
-      @domain ||= Domain.find_by(name: user_domain)
+      return @domain if defined?(@domain)
+
+      @domain = Domain.find_by(name: user_domain)
     end
 
     def client

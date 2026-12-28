@@ -39,7 +39,7 @@ RSpec.describe 'Auth integration', type: :request do
       get protected_path, headers: auth_header(token)
 
       expect(response).to have_http_status(:ok)
-      body = JSON.parse(response.body)
+      body = response.parsed_body
       # Non-admin user => ScopesController#index returns `data: []`.
       # This proves the request reached the controller and current_user was
       # resolved (otherwise the Secured concern would have rendered 401
@@ -115,17 +115,48 @@ RSpec.describe 'Auth integration', type: :request do
       )
     end
 
-    # NOTE: JsonWebToken.verify is currently called with `verify_aud: false`
-    # (see app/lib/json_web_token.rb -- the production code carries a TODO
-    # comment about flipping this on). This example documents that observable
-    # behavior: a wrong audience currently does NOT cause a 401. When the
-    # production code is fixed to enforce audience verification, flip the
-    # expectation to `:unauthorized` and remove the `pending` marker.
-    it 'currently allows the request (production code has verify_aud: false)' do
-      pending 'JsonWebToken.verify has verify_aud: false -- enable to enforce audience'
+    it 'responds 401' do
       get protected_path, headers: auth_header(token)
 
       expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
+  describe 'with a subject that matches no user' do
+    let(:unknown_sub) { 'auth0|self-registered' }
+
+    it 'responds 401 when the token has no email' do
+      get protected_path, headers: auth_header(mint_jwt(sub: unknown_sub, email: nil, email_verified: nil))
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "responds 401 when an unverified email matches another user's" do
+      get protected_path, headers: auth_header(mint_jwt(sub: unknown_sub, email: user.email, email_verified: false))
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'authorizes the request when a verified email matches a user' do
+      get protected_path, headers: auth_header(mint_jwt(sub: unknown_sub, email: user.email))
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it 'does not provision a user from an unverified email on a client domain' do
+      create(:client, domains: [build(:domain, name: 'client.example.test')])
+      token = mint_jwt(sub: unknown_sub, email: 'new@client.example.test', email_verified: false)
+
+      expect { get protected_path, headers: auth_header(token) }.not_to change(User, :count)
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
+  describe 'with an unverified email but a known subject' do
+    it 'authorizes the request' do
+      get protected_path, headers: auth_header(mint_jwt(sub: user.auth_id, email: user.email, email_verified: false))
+
+      expect(response).to have_http_status(:ok)
     end
   end
 
