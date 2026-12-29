@@ -30,4 +30,4 @@ prepare-commit-msg:
   parallel: true
   commands:
     git-secrets:
-      run: git secrets --prepare_commit_msg_hook -- {1} {2} {3}
+      run: git -c diff.rails_credentials.textconv=cat secrets --prepare_commit_msg_hook -- {0}
