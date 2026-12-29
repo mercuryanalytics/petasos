@@ -1,10 +1,12 @@
+# frozen_string_literal: true
+
 require 'rails_helper'
 
 RSpec.describe Users::GetCurrentUser do
   let(:email) { Faker::Internet.email }
   let(:auth_id) { 'auth0|test' }
   let!(:user) { create(:user, auth_id: auth_id, email: email) }
-  let(:params) { { auth_id: auth_id, email: 'test@test.com' } }
+  let(:params) { { auth_id: auth_id, email: 'test@test.com', email_verified: true } }
 
   subject { described_class.call(**params) }
 
@@ -18,7 +20,7 @@ RSpec.describe Users::GetCurrentUser do
 
   context 'when auth_id is not in the database' do
     let(:auth_id) { nil }
-    let(:params) { { auth_id: 'auth0|aasada', email: email } }
+    let(:params) { { auth_id: 'auth0|aasada', email: email, email_verified: true } }
 
     it 'returns success' do
       expect(subject.success?).to eq(true)
@@ -34,7 +36,7 @@ RSpec.describe Users::GetCurrentUser do
   end
 
   context 'when the user is not present in the database' do
-    let(:params) { { auth_id: 'auth0|aaa', email: 'test@test.com' } }
+    let(:params) { { auth_id: 'auth0|aaa', email: 'test@test.com', email_verified: true } }
 
     it 'initializes the user record' do
       expect(subject.user.new_record?).to eq(true)
@@ -61,7 +63,7 @@ RSpec.describe Users::GetCurrentUser do
     context 'when the domain is present' do
       let(:domain) { build(:domain, name: 'mercury.com') }
       let!(:client) { create(:client, domains: [domain]) }
-      let(:params) { { auth_id: 'auth0|aaa', email: "test@#{domain.name}" } }
+      let(:params) { { auth_id: 'auth0|aaa', email: "test@#{domain.name}", email_verified: true } }
 
       before do
         allow(Authorizations::AddClientDefaultAuthorizations).to receive(:call)
@@ -81,8 +83,8 @@ RSpec.describe Users::GetCurrentUser do
 
       it 'calls the AddDefaultClientAuthorization with the given params' do
         expect(Authorizations::AddClientDefaultAuthorizations).to receive(:call).with(
-          user:    an_instance_of(User), # since the user is created during subject save, we don't have it yet
-          client:  client,
+          user: an_instance_of(User), # since the user is created during subject save, we don't have it yet
+          client: client,
           no_auth: 1
         )
 

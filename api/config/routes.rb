@@ -1,6 +1,10 @@
+# frozen_string_literal: true
+
 Rails.application.routes.draw do
-  mount Rswag::Ui::Engine => '/api-docs'
-  mount Rswag::Api::Engine => '/api-docs'
+  if Rails.env.development?
+    mount Rswag::Ui::Engine => '/api-docs'
+    mount Rswag::Api::Engine => '/api-docs'
+  end
 
   # Health check for ALB target groups. No DB hit, no auth.
   get '/up', to: proc { [200, { 'Content-Type' => 'text/plain' }, ['ok']] }
@@ -11,7 +15,7 @@ Rails.application.routes.draw do
     namespace :v1 do
       resources :clients do
         resources :domains
-        resources :templates, only: %i(create index)
+        resources :templates, only: %i[create index]
 
         member do
           get :orphans
@@ -52,8 +56,8 @@ Rails.application.routes.draw do
       post 'reset-password', action: :create, controller: 'password_reset'
       post 'change-password', action: :update, controller: 'password_reset'
 
-      resources :scopes, only: %i(index)
-      resources :logo, only: %i(index)
+      resources :scopes, only: %i[index]
+      resources :logo, only: %i[index]
     end
   end
 end

@@ -35,10 +35,13 @@ module Secured
   end
 
   def current_user
-    email = auth_token.first['email']
-    auth_id = auth_token.first['sub']
+    claims = auth_token.first
 
-    interactor = Users::GetCurrentUser.call(email: email, auth_id: auth_id)
+    interactor = Users::GetCurrentUser.call(
+      auth_id: claims['sub'],
+      email: claims['email'],
+      email_verified: claims['email_verified']
+    )
 
     raise UserNotFoundError, interactor.message unless interactor.success?
 

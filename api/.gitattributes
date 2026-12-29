@@ -1,2 +1,5 @@
 config/credentials/*.yml.enc diff=rails_credentials
 config/credentials.yml.enc diff=rails_credentials
+
+# Keep the API docs out of deploys, which are built with `git archive`
+/swagger export-ignore
