@@ -36,8 +36,9 @@ gem 'base64', '~> 0.2.0'
 # stringio 3.1.1; lockfile must not unlock it. Guarded by bin/check_gem_versions.sh.
 gem 'stringio', '= 3.1.1'
 
-# Nothing else in the bundle requires psych, so without this Ruby 3.3.4's
-# vulnerable built-in 5.1.2 would load, and bundler-audit wouldn't see it.
+# Rails parses YAML with psych, but no gem in the bundle declares it. Without
+# this, Ruby 3.3.4's vulnerable built-in 5.1.2 would load, unseen by
+# bundler-audit. Drop once Ruby ships >= 5.5.4.
 gem 'psych', '>= 5.5.4'
 
 gem 'cancancan', '~> 3.3.0'
