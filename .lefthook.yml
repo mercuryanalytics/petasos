@@ -18,7 +18,9 @@ commit-msg:
   parallel: true
   commands:
     git-secrets:
-      run: git secrets --commit_msg_hook -- {1}
+      # {1} is the commit message file. Drop everything below git's scissors line:
+      # with `git commit -v` that is the diff, which can hold decrypted credentials.
+      run: sed '/^. -* >8 -*$/,$d' "{1}" | git secrets --scan -
     commitlint:
       skip:
         - merge
@@ -30,4 +32,7 @@ prepare-commit-msg:
   parallel: true
   commands:
     git-secrets:
-      run: git secrets --prepare_commit_msg_hook -- {1} {2} {3}
+      # Scans the commits a merge brings in. {1} and {2} are git's message file and
+      # commit source; lefthook leaves a missing {3} as literal text, so omit it.
+      # textconv=cat keeps the scan from decrypting Rails credentials and printing them.
+      run: git -c diff.rails_credentials.textconv=cat secrets --prepare_commit_msg_hook -- "{1}" "{2}"
